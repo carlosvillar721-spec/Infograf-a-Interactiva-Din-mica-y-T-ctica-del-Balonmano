@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Infografía Interactiva: Dinámica y Táctica del Balonmano</title>
+    
+    <!-- Configuración PWA -->
+    <meta name="theme-color" content="#0b0f19">
+    <meta name="mobile-web-app-capable" content="yes">
+    
+    <!-- Manifest embebido mediante Data URI -->
+    <link rel="manifest" href="data:application/json;base64,ewogICJkZWZhdWx0X2xvY2FsZSI6ICJlcyIsCiAgIm5hbWUiOiAiVGFjdGljYSBCYWxvbm1hbm8gQWR1bHRvcyIsCiAgInNob3J0X25hbWUiOiAiQmFsb25tYW5vVGFjdGljYSIsCiAgInN0YXJ0X3VybCI6ICIuIiwKICAiZGlzcGxheSI6ICJzdGFuZGFsb25lIiwKICAiYmFja2dyb3VuZF9jb2xvciI6ICIwYjBmMTkiLAogICJ0aGVtZV9jb2xvciI6ICIwYjBmMTkiCn0=">
+
+    <!-- Bootstrap 5 CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-principal: #0b0f19;
+            --bg-card: rgba(22, 28, 45, 0.7);
+            --border-card: rgba(255, 255, 255, 0.08);
+            --texto-principal: #f8fafc;
+            --texto-secundario: #94a3b8;
+            --acento-azul: #00f2fe;
+            --acento-naranja: #ff6b35;
+            --acento-verde: #00e676;
+        }
+
+        body {
+            background-color: var(--bg-principal);
+            color: var(--texto-principal);
+            font-family: 'Inter', sans-serif;
+        }
+
+        .skip-link {
+            position: absolute;
+            top: -40px; left: 0;
+            background: var(--acento-naranja);
+            color: white; padding: 8px; z-index: 100;
+            transition: top 0.2s;
+        }
+        .skip-link:focus { top: 0; }
+
+        .hero-section {
+            background: radial-gradient(circle at 90% 10%, rgba(0, 242, 254, 0.08), transparent 40%);
+            padding: 60px 0;
+            border-bottom: 1px solid var(--border-card);
+        }
+
+        /* GRILLA BENTO UI */
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 20px;
+        }
+
+        .bento-item {
+            background: var(--bg-card);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border-card);
+            border-radius: 16px;
+            padding: 24px;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1), 
+                        border-color 0.4s ease, 
+                        box-shadow 0.4s ease;
+        }
+
+        /* EFECTO HOVER PRISMIC: Lift, Scale & Glow */
+        .bento-item:hover {
+            transform: translateY(-6px) scale(1.02);
+            border-color: rgba(0, 242, 254, 0.4);
+            box-shadow: 0 15px 35px rgba(0, 242, 254, 0.15);
+        }
+
+        /* EFECTO HOVER PRISMIC: Background Slide */
+        .btn-prismic-slide {
+            position: relative;
+            background: transparent;
+            color: var(--texto-principal);
+            border: 2px solid var(--acento-azul);
+            padding: 10px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            overflow: hidden;
+            z-index: 1;
+            transition: color 0.3s ease;
+        }
+
+        .btn-prismic-slide::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--acento-azul);
+            transform: translateX(-100%);
+            transition: transform 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+            z-index: -1;
+        }
+
+        .btn-prismic-slide:hover {
+            color: #0b0f19;
+        }
+        .btn-prismic-slide:hover::before {
+            transform: translateX(0);
+        }
+
+        /* Tamaños adaptativos Bento */
+        .size-large { grid-column: span 8; }
+        .size-medium { grid-column: span 6; }
+        .size-small { grid-column: span 4; }
+        @media (max-width: 992px) {
+            .size-large, .size-medium, .size-small { grid-column: span 12; }
+        }
+
+        .text-muted-custom { color: var(--texto-secundario); font-size: 0.9rem; }
+        .acento-titulo { color: var(--acento-azul); }
+        .acento-naranja-text { color: var(--acento-naranja); }
+
+        /* DISEÑO DE LA CANCHA PROFESIONAL EN SVG */
+        .cancha-container {
+            background: #0f172a;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: inset 0 4px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .cancha-svg {
+            width: 100%;
+            max-height: 280px;
+            display: block;
+            margin: 0 auto;
+        }
+
+        /* Estilos del Quiz */
+        .btn-opcion {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-card);
+            color: var(--texto-principal);
+            text-align: left;
+            padding: 12px;
+            border-radius: 8px;
+            width: 100%;
+            margin-bottom: 10px;
+            transition: all 0.2s ease;
+        }
+        .btn-opcion:hover:not([disabled]) {
+            background: rgba(0, 242, 254, 0.08);
+            border-color: var(--acento-azul);
+            transform: translateX(4px);
+        }
+        .btn-opcion.correcta { background: rgba(0, 230, 118, 0.15) !important; border-color: var(--acento-verde) !important; }
+        .btn-opcion.incorrecta { background: rgba(255, 107, 53, 0.15) !important; border-color: var(--acento-naranja) !important; }
+
+        #pwa-install-banner {
+            position: fixed;
+            bottom: 20px; right: 20px; z-index: 1050;
+            background: #1e293b;
+            border: 1px solid var(--acento-azul);
+            border-radius: 12px;
+            display: none;
+            max-width: 350px;
+        }
+    </style>
+</head>
+<body>
+
+    <a href="#contenido-principal" class="skip-link">Saltar al contenido principal</a>
+
+    <!-- HERO PRINCIPAL -->
+    <header class="hero-section">
+        <div class="container text-center">
+            <h1 class="display-5 font-weight-bold mb-3">Infografía Interactiva:<br><span class="acento-titulo">Dinámica y Táctica del Balonmano</span></h1>
+            <p class="lead text-muted-custom mx-auto mb-4" style="max-width: 600px;">
+                Un recurso avanzado diseñado para la exploración analítica, sistemas de juego y toma de decisiones tácticas en el ámbito profesional.
+            </p>
+            <div class="d-flex justify-content-center gap-3">
+                <a href="#cancha" class="btn-prismic-slide text-decoration-none">Explorar Terreno</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- GRILLA PRINCIPAL BENTO UI -->
+    <main id="contenido-principal" class="container my-5">
+        <div class="bento-grid">
+            
+            <!-- Tarjeta 1: Estructura Global -->
+            <section class="bento-item size-small">
+                <h3 class="h5 acento-titulo mb-3">Estructura Global</h3>
+                <ul class="list-unstyled text-muted-custom">
+                    <li class="mb-3">⏱️ <strong>Duración:</strong> Dos tiempos reglamentarios de 30 minutos con 10 minutos de descanso intermedio.</li>
+                    <li class="mb-3">🤾‍♂️ <strong>Plantel Activo:</strong> 7 jugadores por equipo en cancha (6 jugadores de campo y 1 guardameta oficial).</li>
+                    <li class="mb-0">🎯 <strong>Meta Central:</strong> Marcar el mayor número de goles en la portería del equipo rival.</li>
+                </ul>
+            </section>
+
+            <!-- Tarjeta 2: Campo Táctico Profesional -->
+            <section id="cancha" class="bento-item size-large">
+                <h3 class="h5 acento-titulo mb-2">Dimensiones y Señalización del Terreno</h3>
+                <p class="text-muted-custom mb-3">El juego se desarrolla en un espacio rectangular oficial de <strong>40 metros de largo por 20 metros de ancho</strong>.</p>
+                
+                <div class="cancha-container">
+                    <!-- CANCHA VECTORIAL DETALLADA Y ENTENDIBLE -->
+                    <svg viewBox="0 0 440 220" class="cancha-svg">
+                        <!-- Espacio de Juego (Verde Pizarra) -->
+                        <rect x="20" y="10" width="400" height="200" fill="#1e293b" stroke="rgba(255,255,255,0.6)" stroke-width="2"/>
+                        
+                        <!-- Línea Central -->
+                        <line x1="220" y1="10" x2="220" y2="210" stroke="rgba(255,255,255,0.6)" stroke-width="2"/>
+                        <circle cx="220" cy="110" r="15" fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="1.5"/>
+                        
+                        <!-- ÁREA IZQUIERDA (6 Metros - Línea Continua) -->
+                        <path d="M 20,45 L 45,45 A 65,65 0 0,1 85,110 A 65,65 0 0,1 45,175 L 20,175" fill="none" stroke="var(--acento-azul)" stroke-width="2"/>
+                        <!-- Línea Golpe Franco Izquierda (9 Metros - Línea Discontinua) -->
+                        <path d="M 20,20 L 55,20 A 90,90 0 0,1 110,110 A 90,90 0 0,1 55,200 L 20,200" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1.5" stroke-dasharray="4,4"/>
+                        <!-- Línea de Penalti Izquierda (7 Metros) -->
+                        <line x1="90" y1="105" x2="90" y2="115" stroke="var(--acento-naranja)" stroke-width="3"/>
+                        <!-- Portería Izquierda -->
+                        <rect x="10" y="95" width="10" height="30" fill="none" stroke="var(--acento-naranja)" stroke-width="2"/>
+                        <rect x="10" y="95" width="10" height="30" fill="rgba(255, 107, 53, 0.2)"/>
+
+                        <!-- ÁREA DERECHA (6 Metros - Línea Continua) -->
+                        <path d="M 420,45 L 395,45 A 65,65 0 0,0 355,110 A 65,65 0 0,0 395,175 L 420,175" fill="none" stroke="var(--acento-azul)" stroke-width="2"/>
+                        <!-- Línea Golpe Franco Derecha (9 Metros - Línea Discontinua) -->
+                        <path d="M 420,20 L 385,20 A 90,90 0 0,0 330,110 A 90,90 0 0,0 385,200 L 420,200" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1.5" stroke-dasharray="4,4"/>
+                        <!-- Línea de Penalti Derecha (7 Metros) -->
+                        <line x1="350" y1="105" x2="350" y2="115" stroke="var(--acento-naranja)" stroke-width="3"/>
+                        <!-- Portería Derecha -->
+                        <rect x="420" y="95" width="10" height="30" fill="none" stroke="var(--acento-naranja)" stroke-width="2"/>
+                        <rect x="420" y="95" width="10" height="30" fill="rgba(255, 107, 53, 0.2)"/>
+
+                        <!-- Etiquetas de texto descriptivas -->
+                        <text x="50" y="113" fill="var(--acento-azul)" font-size="8" font-weight="600">ÁREA 6m</text>
+                        <text x="115" y="150" fill="rgba(255,255,255,0.5)" font-size="8">FRANCO 9m</text>
+                        <text x="82" y="95" fill="var(--acento-naranja)" font-size="7">7m</text>
+                        <text x="226" y="25" fill="rgba(255,255,255,0.4)" font-size="9">Línea Central</text>
+                    </svg>
+                </div>
+                <div class="row mt-3 text-muted-custom text-center">
+                    <div class="col-md-4">🔵 <strong>Área de 6m:</strong> Zona exclusiva del guardameta.</div>
+                    <div class="col-md-4">🟠 <strong>Línea de 7m:</strong> Punto oficial para cobro de penaltis.</div>
+                    <div class="col-md-4">⚪ <strong>Línea de 9m:</strong> Delimitación para reanudación de faltas.</div>
+                </div>
+            </section>
+
+            <!-- Tarjeta 3: El Portero -->
+            <section class="bento-item size-medium">
+                <h3 class="h5 acento-naranja-text mb-3">🛡️ El Portero: Eje de la Seguridad Defensiva</h3>
+                <p class="text-muted-custom">
+                    Es uno de los jugadores clave dentro del sistema. Su rol exige velocidad de reacción, agilidad, excelentes reflejos y una mentalidad analítica. No solo evita anotaciones, sino que tiene la visión de juego necesaria para iniciar transiciones ofensivas letales, naciendo la gran mayoría de los contraataques directo desde sus manos.
+                </p>
+                <p class="text-muted-custom mb-0">
+                    Su acción de mayor jerarquía es la defensa del lanzamiento de 7 metros, donde pone a prueba su posicionamiento corporal.
+                </p>
+            </section>
+
+            <!-- Tarjeta 4: Técnicas de Lanzamiento -->
+            <section class="bento-item size-medium">
+                <h3 class="h5 acento-titulo mb-3">🎯 Variaciones de Técnicas de Lanzamiento</h3>
+                <div class="accordion accordion-flush" id="accordionLanzamientos">
+                    <div class="accordion-item bg-transparent text-white border-bottom border-secondary">
+                        <h4 class="accordion-header">
+                            <button class="accordion-button collapsed bg-transparent text-white fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#lanz1">
+                                Lanzamiento en Suspensión
+                            </button>
+                        </h4>
+                        <div id="lanz1" class="accordion-collapse collapse" data-bs-parent="#accordionLanzamientos">
+                            <div class="accordion-body text-muted-custom">
+                                El jugador marca la secuencia de pasos y salta verticalmente, logrando ganar altura para superar el bloque defensivo por el espacio alto y realizar el disparo efectivo antes de tocar el suelo.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accordion-item bg-transparent text-white border-bottom border-secondary">
+                        <h4 class="accordion-header">
+                            <button class="accordion-button collapsed bg-transparent text-white fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#lanz2">
+                                Lanzamiento de Cadera
+                            </button>
+                        </h4>
+                        <div id="lanz2" class="accordion-collapse collapse" data-bs-parent="#accordionLanzamientos">
+                            <div class="accordion-body text-muted-custom">
+                                Un disparo sorpresivo de trayectoria baja. Consiste en ocultar el balón y soltar un latigazo a la altura de la cintura, utilizando el cuerpo del defensor como pantalla para obstruir la visual del arquero.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accordion-item bg-transparent text-white border-none">
+                        <h4 class="accordion-header">
+                            <button class="accordion-button collapsed bg-transparent text-white fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#lanz3">
+                                Lanzamiento en Apoyo
+                            </button>
+                        </h4>
+                        <div id="lanz3" class="accordion-collapse collapse" data-bs-parent="#accordionLanzamientos">
+                            <div class="accordion-body text-muted-custom">
+                                El atacante mantiene al menos un pie firmemente sobre la superficie del terreno, lo que le permite amagar el disparo, rectificar la dirección y modificar la postura corporal hacia los lados.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tarjeta 5: Autoevaluación Táctica -->
+            <section id="quiz" class="bento-item" style="grid-column: span 12;">
+                <div class="row align-items-center">
+                    <div class="col-lg-5">
+                        <h3 class="h4 acento-naranja-text mb-3">Validación de Conocimiento Táctico</h3>
+                        <p class="text-muted-custom">
+                            Responda este cuestionario de opción múltiple para evaluar la asimilación de conceptos sobre la dinámica del juego.
+                        </p>
+                        <div class="h5 mt-3">Rendimiento: <span id="quiz-score" class="text-white">0</span> / 3 Aciertos</div>
+                        <button id="btn-reiniciar" class="btn btn-sm btn-outline-secondary mt-2 d-none" onclick="reiniciarQuiz()">Reiniciar Evaluación</button>
+                    </div>
+                    <div class="col-lg-7">
+                        <div id="quiz-container"></div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- FOOTER INSTITUCIONAL -->
+    <footer class="text-center py-4 mt-5 text-muted-custom" style="border-top: 1px solid var(--border-card);">
+        <div class="container">
+            <p class="mb-1">Desarrollado por: <strong>Carlos Santos Villar Herrera</strong></p>
+            <p class="mb-0" style="font-size: 0.8rem;">Universidad Tecnológica del Perú (UTP) · 2026</p>
+        </div>
+    </footer>
+
+    <!-- BANNER PWA -->
+    <div id="pwa-install-banner" class="p-3 text-white">
+        <p class="small mb-2">💡 ¿Desea instalar esta app táctica en su pantalla de inicio?</p>
+        <div class="d-flex justify-content-end gap-2">
+            <button class="btn btn-sm btn-secondary" onclick="document.getElementById('pwa-install-banner').style.display='none'">Ahora no</button>
+            <button id="btn-instalar-pwa" class="btn btn-sm btn-info">Instalar</button>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const preguntasQuiz = [
+            { id: 1, pregunta: "¿Cuáles son las dimensiones oficiales del terreno de juego en balonmano?", opciones: ["A) 30 metros de largo por 15 metros de ancho", "B) 40 metros de largo por 20 metros de ancho", "C) 50 metros de largo por 25 metros de ancho"], correcta: 1 },
+            { id: 2, pregunta: "¿Qué variación técnica describe un lanzamiento sorpresivo a la altura de la cintura ocultando el esférico?", opciones: ["A) Lanzamiento de cadera", "B) Lanzamiento en suspensión", "C) Lanzamiento en apoyo"], correcta: 0 },
+            { id: 3, pregunta: "¿Qué distancia oficial corresponde a la ejecución crítica del penalti defendido por el portero?", opciones: ["A) Línea de 6 metros", "B) Línea de 7 metros", "C) Línea de 9 metros"], correcta: 1 }
+        ];
+
+        let score = 0; let respondidas = 0;
+
+        function cargarQuiz() {
+            const container = document.getElementById('quiz-container'); container.innerHTML = "";
+            preguntasQuiz.forEach((q, index) => {
+                let opcionesHTML = "";
+                q.opciones.forEach((opcion, opcIndex) => {
+                    opcionesHTML += `<button class="btn-opcion" onclick="verificarRespuesta(this, ${index}, ${opcIndex})">${opcion}</button>`;
+                });
+                container.innerHTML += `<div class="mb-3 p-3 rounded" style="background: rgba(255,255,255,0.01); border: 1px solid rgba(255,255,255,0.03);"><h4 class="h6 text-white mb-2">${q.pregunta}</h4><div>${opcionesHTML}</div></div>`;
+            });
+        }
+
+        function verificarRespuesta(btn, qIndex, opcIndex) {
+            const pregunta = preguntasQuiz[qIndex];
+            const bloqueOpciones = btn.parentElement.querySelectorAll('.btn-opcion');
+            bloqueOpciones.forEach(b => b.disabled = true);
+            if (opcIndex === pregunta.correcta) { btn.classList.add('correcta'); score++; document.getElementById('quiz-score').innerText = score; } 
+            else { btn.classList.add('incorrecta'); bloqueOpciones[pregunta.correcta].classList.add('correcta'); }
+            respondidas++; if(respondidas === preguntasQuiz.length) { document.getElementById('btn-reiniciar').classList.remove('d-none'); }
+        }
+
+        function reiniciarQuiz() { score = 0; respondidas = 0; document.getElementById('quiz-score').innerText = score; document.getElementById('btn-reiniciar').classList.add('d-none'); cargarQuiz(); }
+        document.addEventListener('DOMContentLoaded', () => { cargarQuiz(); });
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                const swCode = `self.addEventListener('install', e => self.skipWaiting()); self.addEventListener('fetch', e => e.respondWith(fetch(e.request).catch(() => new Response("Offline"))));`;
+                const blob = new Blob([swCode], { type: 'application/javascript' });
+                navigator.serviceWorker.register(URL.createObjectURL(blob));
+            });
+        }
+    </script>
+</body>
+</html>
